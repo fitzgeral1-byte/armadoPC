@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PC Builder — Simulador Educativo</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Fuentes: Orbitron para títulos tech, Nunito para texto amigable -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PANTALLA DE INICIO
+     Se muestra al cargar la página. El alumno elige su nivel.
+════════════════════════════════════════════════════════════ -->
+<div id="screen-intro" class="screen active">
+  <div class="intro-bg">
+    <!-- Partículas decorativas animadas con CSS -->
+    <div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div>
+  </div>
+  <div class="intro-card">
+    <div class="intro-logo">
+      <span class="logo-icon">🖥️</span>
+      <h1>PC <span class="highlight">Builder</span></h1>
+      <p class="tagline">Simulador de Armado de Computadoras</p>
+    </div>
+    <p class="intro-desc">
+      ¡Aprendé cómo funciona una computadora armándola vos mismo!<br>
+      Antes de colocar cada pieza, tendrás que demostrar que la conocés.
+    </p>
+    <!-- Selector de nivel -->
+    <div class="level-selector">
+      <p class="level-label">Elegí tu nivel:</p>
+      <div class="level-cards">
+        <div class="level-card" data-level="facil" onclick="selectLevel(this)">
+          <span class="level-icon">🌱</span>
+          <strong>Fácil</strong>
+          <small>Preguntas simples<br>Pistas disponibles</small>
+        </div>
+        <div class="level-card" data-level="medio" onclick="selectLevel(this)">
+          <span class="level-icon">⚡</span>
+          <strong>Medio</strong>
+          <small>Más opciones<br>Menos pistas</small>
+        </div>
+        <div class="level-card" data-level="avanzado" onclick="selectLevel(this)">
+          <span class="level-icon">🔥</span>
+          <strong>Avanzado</strong>
+          <small>Sin pistas<br>Preguntas técnicas</small>
+        </div>
+      </div>
+    </div>
+    <button class="btn-start" id="btn-start" onclick="startGame()" disabled>
+      ¡Comenzar! 🚀
+    </button>
+    <!-- Botón modo docente (discreto, en la esquina) -->
+    <button class="btn-teacher" onclick="showTeacherMode()">
+      👨‍🏫 Modo Docente
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PANTALLA PRINCIPAL DEL JUEGO
+     Aquí ocurre toda la acción: gabinete + componentes
+════════════════════════════════════════════════════════════ -->
+<div id="screen-game" class="screen">
+
+  <!-- ── HEADER DEL JUEGO ── -->
+  <header class="game-header">
+    <div class="header-left">
+      <span class="game-logo">🖥️ PC Builder</span>
+      <span class="level-badge" id="level-badge">Nivel: Fácil</span>
+    </div>
+    <div class="header-center">
+      <!-- Barra de progreso general -->
+      <div class="progress-wrap">
+        <div class="progress-label">Progreso</div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="progress-text" id="progress-text">0/10</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="score-box">
+        <span class="score-label">⭐ Puntos</span>
+        <span class="score-value" id="score-value">0</span>
+      </div>
+      <button class="btn-icon" onclick="showHowToPlay()" title="¿Cómo jugar?">❓</button>
+      <button class="btn-icon" onclick="resetGame()" title="Reiniciar">🔄</button>
+    </div>
+  </header>
+
+  <!-- ── ÁREA PRINCIPAL DEL JUEGO ── -->
+  <main class="game-area">
+
+    <!-- PANEL IZQUIERDO: Componentes disponibles para arrastrar -->
+    <aside class="components-panel" id="components-panel">
+      <h2 class="panel-title">🧩 Componentes</h2>
+      <p class="panel-subtitle">Arrastrá los componentes al gabinete</p>
+
+      <!-- Sección: Internos -->
+      <div class="comp-section">
+        <h3 class="comp-section-title">⚙️ Internos</h3>
+        <div class="comp-list" id="internal-components">
+          <!-- Se generan dinámicamente desde script.js -->
+        </div>
+      </div>
+
+      <!-- Sección: Externos -->
+      <div class="comp-section">
+        <h3 class="comp-section-title">🖱️ Externos</h3>
+        <div class="comp-list" id="external-components">
+          <!-- Se generan dinámicamente desde script.js -->
+        </div>
+      </div>
+    </aside>
+
+    <!-- PANEL CENTRAL: El gabinete / PC -->
+    <section class="build-area">
+      <div class="build-title-row">
+        <h2 class="build-title">🖥️ Tu Computadora</h2>
+        <div class="step-indicator" id="step-indicator">
+          Paso 1: Componente interno
+        </div>
+      </div>
+
+      <!-- GABINETE ABIERTO (representación visual de la PC) -->
+      <div class="case-container">
+
+        <!-- Gabinete para componentes INTERNOS -->
+        <div class="case-internal" id="case-internal">
+          <div class="case-label">Gabinete (interior)</div>
+          <!-- Slots donde el alumno arrastra los componentes -->
+          <div class="slots-grid" id="internal-slots">
+            <!-- Slots generados por JS -->
+          </div>
+        </div>
+
+        <!-- Zona para componentes EXTERNOS (escritorio) -->
+        <div class="case-external" id="case-external">
+          <div class="case-label">Escritorio (periféricos)</div>
+          <div class="slots-grid" id="external-slots">
+            <!-- Slots generados por JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Mensaje motivacional que aparece al colocar componentes -->
+      <div class="motivation-msg" id="motivation-msg" style="display:none"></div>
+    </section>
+
+    <!-- PANEL DERECHO: Info del componente seleccionado -->
+    <aside class="info-panel" id="info-panel">
+      <div class="info-placeholder" id="info-placeholder">
+        <span class="info-icon">👆</span>
+        <p>Hacé clic en un componente para ver su información</p>
+      </div>
+      <div class="info-content" id="info-content" style="display:none">
+        <div class="info-comp-icon" id="info-comp-icon"></div>
+        <h3 class="info-comp-name" id="info-comp-name"></h3>
+        <div class="info-badge" id="info-comp-type"></div>
+        <p class="info-comp-def" id="info-comp-def"></p>
+        <div class="info-fun-fact">
+          <span class="fun-fact-label">💡 Dato curioso:</span>
+          <p id="info-comp-fact"></p>
+        </div>
+        <button class="btn-place" id="btn-place" onclick="tryPlaceComponent()">
+          📦 Colocar componente
+        </button>
+      </div>
+    </aside>
+
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PANTALLA DE VICTORIA
+     Se muestra cuando el alumno termina de armar la PC
+════════════════════════════════════════════════════════════ -->
+<div id="screen-victory" class="screen">
+  <div class="victory-card">
+    <div class="victory-animation">🎉</div>
+    <h1 class="victory-title">¡PC Armada!</h1>
+    <p class="victory-subtitle">¡Felicitaciones! Armaste tu computadora correctamente.</p>
+    <div class="victory-stats">
+      <div class="stat-box">
+        <span class="stat-icon">⭐</span>
+        <span class="stat-value" id="final-score">0</span>
+        <span class="stat-label">Puntos</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-icon">✅</span>
+        <span class="stat-value" id="final-correct">0</span>
+        <span class="stat-label">Correctas</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-icon">❌</span>
+        <span class="stat-value" id="final-errors">0</span>
+        <span class="stat-label">Errores</span>
+      </div>
+    </div>
+    <div class="victory-grade" id="victory-grade"></div>
+    <div class="victory-buttons">
+      <button class="btn-victory" onclick="resetGame()">🔄 Jugar de nuevo</button>
+      <button class="btn-victory secondary" onclick="goToIntro()">🏠 Inicio</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     MODAL: PREGUNTA DE VALIDACIÓN
+     Aparece antes de colocar cada componente
+════════════════════════════════════════════════════════════ -->
+<div id="modal-question" class="modal-overlay" style="display:none">
+  <div class="modal-card">
+    <div class="modal-header">
+      <span class="modal-comp-icon" id="modal-comp-icon"></span>
+      <div>
+        <div class="modal-tag">Antes de colocar:</div>
+        <h3 class="modal-comp-name" id="modal-comp-name"></h3>
+      </div>
+    </div>
+    <p class="modal-question" id="modal-question-text"></p>
+    <!-- Opciones de respuesta (múltiple choice) -->
+    <div class="modal-options" id="modal-options"></div>
+    <!-- Feedback de respuesta -->
+    <div class="modal-feedback" id="modal-feedback" style="display:none"></div>
+    <!-- Pista (solo en modo fácil) -->
+    <div class="modal-hint" id="modal-hint" style="display:none">
+      <button class="btn-hint" onclick="showHint()">💡 Ver pista</button>
+      <p class="hint-text" id="hint-text" style="display:none"></p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-modal-close" onclick="closeModal()">✖ Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     MODAL: MODO DOCENTE
+     Panel de control para el profesor
+════════════════════════════════════════════════════════════ -->
+<div id="modal-teacher" class="modal-overlay" style="display:none">
+  <div class="modal-card teacher-card">
+    <h2 class="teacher-title">👨‍🏫 Modo Docente</h2>
+    <p class="teacher-subtitle">Panel de control y seguimiento del alumno</p>
+
+    <!-- Estadísticas simuladas del alumno -->
+    <div class="teacher-stats">
+      <div class="teacher-stat">
+        <span class="ts-icon">⭐</span>
+        <span class="ts-label">Puntos actuales</span>
+        <span class="ts-value" id="t-score">0</span>
+      </div>
+      <div class="teacher-stat">
+        <span class="ts-icon">📦</span>
+        <span class="ts-label">Componentes colocados</span>
+        <span class="ts-value" id="t-placed">0/10</span>
+      </div>
+      <div class="teacher-stat">
+        <span class="ts-icon">✅</span>
+        <span class="ts-label">Respuestas correctas</span>
+        <span class="ts-value" id="t-correct">0</span>
+      </div>
+      <div class="teacher-stat">
+        <span class="ts-icon">❌</span>
+        <span class="ts-label">Errores cometidos</span>
+        <span class="ts-value" id="t-errors">0</span>
+      </div>
+      <div class="teacher-stat">
+        <span class="ts-icon">🎯</span>
+        <span class="ts-label">Nivel seleccionado</span>
+        <span class="ts-value" id="t-level">—</span>
+      </div>
+      <div class="teacher-stat">
+        <span class="ts-icon">📊</span>
+        <span class="ts-label">Precisión</span>
+        <span class="ts-value" id="t-accuracy">—</span>
+      </div>
+    </div>
+
+    <!-- Historial de acciones -->
+    <div class="teacher-log-wrap">
+      <h3 class="teacher-log-title">📋 Historial de acciones</h3>
+      <div class="teacher-log" id="teacher-log">
+        <p class="log-empty">Sin actividad todavía.</p>
+      </div>
+    </div>
+
+    <!-- Controles del docente -->
+    <div class="teacher-controls">
+      <button class="btn-teacher-action danger" onclick="resetFromTeacher()">
+        🔄 Reiniciar actividad del alumno
+      </button>
+      <button class="btn-teacher-action" onclick="exportProgress()">
+        📤 Exportar progreso (consola)
+      </button>
+      <button class="btn-teacher-action secondary" onclick="closeTeacherModal()">
+        ✖ Cerrar panel
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     MODAL: ¿CÓMO JUGAR?
+════════════════════════════════════════════════════════════ -->
+<div id="modal-howto" class="modal-overlay" style="display:none">
+  <div class="modal-card howto-card">
+    <h2>🎮 ¿Cómo jugar?</h2>
+    <div class="howto-steps">
+      <div class="howto-step">
+        <span class="howto-num">1</span>
+        <div>
+          <strong>Explorá los componentes</strong>
+          <p>En el panel izquierdo están todas las piezas. Hacé clic en una para ver su información.</p>
+        </div>
+      </div>
+      <div class="howto-step">
+        <span class="howto-num">2</span>
+        <div>
+          <strong>Respondé la pregunta</strong>
+          <p>Antes de colocar cada pieza, deberás responder una pregunta sobre ella.</p>
+        </div>
+      </div>
+      <div class="howto-step">
+        <span class="howto-num">3</span>
+        <div>
+          <strong>Armá tu PC</strong>
+          <p>Si respondés bien, el componente se colocará en la computadora.</p>
+        </div>
+      </div>
+      <div class="howto-step">
+        <span class="howto-num">4</span>
+        <div>
+          <strong>Ganás puntos</strong>
+          <p>Respuesta correcta a la primera = más puntos. ¡Intentá no equivocarte!</p>
+        </div>
+      </div>
+    </div>
+    <button class="btn-modal-close wide" onclick="closeHowTo()">¡Entendido! 👍</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     NOTIFICACIONES TOAST (mensajes flotantes)
+════════════════════════════════════════════════════════════ -->
+<div id="toast-container"></div>
+
+<!-- Cargamos el script al final para que el DOM esté listo -->
+<script src="script.js"></script>
+</body>
+</html>
